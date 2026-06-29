@@ -4,3 +4,4 @@ com\rikkeiedu\appointmentservice\controller\AppointmentController.class
 com\rikkeiedu\appointmentservice\config\WebConfig.class
 com\rikkeiedu\appointmentservice\AppointmentServiceApplication.class
 com\rikkeiedu\appointmentservice\entity\Appointment.class
+com\rikkeiedu\appointmentservice\service\AppointmentService.class

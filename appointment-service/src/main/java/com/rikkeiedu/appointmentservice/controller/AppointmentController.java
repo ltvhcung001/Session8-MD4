@@ -18,20 +18,18 @@ public class AppointmentController {
     @Autowired
     private RestTemplate restTemplate;
 
+    @Autowired
+    private com.rikkeiedu.appointmentservice.service.AppointmentService appointmentService;
+
     @PostMapping({"/api/v1/appointments", "/api/v1/appointment"})
     @io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker(name = "doctorServiceCB", fallbackMethod = "getDoctorFallback")
     public ResponseEntity<?> createAppointment(@RequestBody Appointment appointment) {
         // 1. Check if Patient exists via patient-service
         try {
-            ResponseEntity<Object> response = restTemplate.getForEntity(
-                "http://patient-service/api/v1/patients/" + appointment.getPatientId(), 
-                Object.class
-            );
-            if (response.getStatusCode() != HttpStatus.OK) {
+            boolean patientExists = appointmentService.checkPatientExists(appointment.getPatientId());
+            if (!patientExists) {
                 return new ResponseEntity<>("Patient with ID " + appointment.getPatientId() + " not found.", HttpStatus.BAD_REQUEST);
             }
-        } catch (HttpClientErrorException.NotFound e) {
-            return new ResponseEntity<>("Patient with ID " + appointment.getPatientId() + " not found.", HttpStatus.BAD_REQUEST);
         } catch (Exception e) {
             return new ResponseEntity<>("Failed to verify patient: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
