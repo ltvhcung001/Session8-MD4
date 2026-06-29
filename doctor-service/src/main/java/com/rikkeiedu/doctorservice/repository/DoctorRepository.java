@@ -13,4 +13,6 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     @Query("SELECT new com.rikkeiedu.doctorservice.dto.DoctorDTO(d.id, d.name, d.specialization) FROM Doctor d")
     List<DoctorDTO> findAllProjected();
+
+    List<Doctor> findByNameContainingIgnoreCase(String name);
 }

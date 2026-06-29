@@ -35,4 +35,19 @@ public class DoctorController {
                 .map(doctor -> new ResponseEntity<>(doctor, HttpStatus.OK))
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
+
+    @GetMapping("/search")
+    @io.github.resilience4j.ratelimiter.annotation.RateLimiter(name = "searchDoctorLimit", fallbackMethod = "searchDoctorFallback")
+    public ResponseEntity<?> searchDoctors(@RequestParam String name) {
+        List<Doctor> doctors = doctorRepository.findByNameContainingIgnoreCase(name);
+        return new ResponseEntity<>(doctors, HttpStatus.OK);
+    }
+
+    public ResponseEntity<?> searchDoctorFallback(String name, Exception ex) {
+        java.util.Map<String, Object> errorResponse = new java.util.HashMap<>();
+        errorResponse.put("data", "Bạn đã gửi quá 5 request mỗi 10 giây");
+        errorResponse.put("message", "Error");
+        errorResponse.put("status", 429);
+        return new ResponseEntity<>(errorResponse, HttpStatus.TOO_MANY_REQUESTS);
+    }
 }
