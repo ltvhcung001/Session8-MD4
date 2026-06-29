@@ -1,3 +1,4 @@
+com\rikkeiedu\appointmentservice\controller\InsuranceController.class
 com\rikkeiedu\appointmentservice\dto\ApiResponseError.class
 com\rikkeiedu\appointmentservice\repository\AppointmentRepository.class
 com\rikkeiedu\appointmentservice\controller\AppointmentController.class
