@@ -19,7 +19,7 @@ public class AppointmentController {
     private RestTemplate restTemplate;
 
     @PostMapping({"/api/v1/appointments", "/api/v1/appointment"})
-    @io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker(name = "doctorServiceCB", fallbackMethod = "createAppointmentFallback")
+    @io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker(name = "doctorServiceCB", fallbackMethod = "getDoctorFallback")
     public ResponseEntity<?> createAppointment(@RequestBody Appointment appointment) {
         // 1. Check if Patient exists via patient-service
         try {
@@ -53,7 +53,12 @@ public class AppointmentController {
         return new ResponseEntity<>(savedAppointment, HttpStatus.CREATED);
     }
 
-    public ResponseEntity<?> createAppointmentFallback(Appointment appointment, Exception ex) {
-        return new ResponseEntity<>("Service doctor-service is currently unavailable. Circuit breaker fallback. Error: " + ex.getMessage(), HttpStatus.SERVICE_UNAVAILABLE);
+    public ResponseEntity<?> getDoctorFallback(Appointment appointment, Exception ex) {
+        com.rikkeiedu.appointmentservice.dto.ApiResponseError error = new com.rikkeiedu.appointmentservice.dto.ApiResponseError(
+                "Hiện tại không thể kiểm tra thông tin bác sĩ, vui lòng thử lại sau vài giây",
+                503,
+                "Doctor Service Error"
+        );
+        return new ResponseEntity<>(error, HttpStatus.SERVICE_UNAVAILABLE);
     }
 }
