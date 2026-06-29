@@ -22,7 +22,9 @@ public class AppointmentController {
     private com.rikkeiedu.appointmentservice.service.AppointmentService appointmentService;
 
     @PostMapping({"/api/v1/appointments", "/api/v1/appointment"})
+    @io.github.resilience4j.ratelimiter.annotation.RateLimiter(name = "doctorRateLimiter", fallbackMethod = "getDoctorFallback")
     @io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker(name = "doctorServiceCB", fallbackMethod = "getDoctorFallback")
+    @io.github.resilience4j.retry.annotation.Retry(name = "doctorRetry", fallbackMethod = "getDoctorFallback")
     public ResponseEntity<?> createAppointment(@RequestBody Appointment appointment) {
         // 1. Check if Patient exists via patient-service
         try {
@@ -52,6 +54,12 @@ public class AppointmentController {
     }
 
     public ResponseEntity<?> getDoctorFallback(Appointment appointment, Exception ex) {
+        // Đảm bảo dữ liệu đơn hàng vẫn được lưu vào PostgreSQL ở trạng thái "PENDING"
+        if (appointment.getStatus() == null) {
+            appointment.setStatus("PENDING");
+        }
+        appointmentRepository.save(appointment);
+
         com.rikkeiedu.appointmentservice.dto.ApiResponseError error = new com.rikkeiedu.appointmentservice.dto.ApiResponseError(
                 "Hiện tại không thể kiểm tra thông tin bác sĩ, vui lòng thử lại sau vài giây",
                 503,
